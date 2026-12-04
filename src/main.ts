@@ -1,15 +1,16 @@
 import { registerSW } from 'virtual:pwa-register';
-import { h } from './dom';
+import { h, toast } from './dom';
 import { icon } from './icons';
 import { applyTheme, isOnboarded, load } from './store';
 import { renderHistory } from './views/history';
 import { renderOnboarding } from './views/onboarding';
 import { renderSettings } from './views/settings';
 import { renderToday } from './views/today';
-import { stopSpeaking } from './voice';
+import { onSpeechError, stopSpeaking } from './voice';
 import './style.css';
 
 registerSW({ immediate: true });
+onSpeechError(toast);
 
 const main = document.getElementById('app')!;
 document.body.prepend(h('div', { id: 'navbar', 'aria-hidden': 'true' }));

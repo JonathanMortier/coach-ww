@@ -1,7 +1,7 @@
 import { coachMessage, type CoachMessage, type Level } from '../coach';
 import { h, s } from '../dom';
 import { icon } from '../icons';
-import { canSpeak, speak, stopSpeaking } from '../voice';
+import { canSpeak, isIOS, speak, stopSpeaking } from '../voice';
 
 /** Tête du sergent (même dessin que l'icône de l'appli). */
 export function avatar(size = 56, mood: Level | 'intro' = 'intro'): SVGElement {
@@ -51,6 +51,7 @@ export function coachCard(text: string, mood: Level | 'intro', opts: { autoplay?
     h('div', { class: 'coach-head' }, avatar(52, mood), h('div', null, h('strong', null, 'Sergent'), h('small', null, moodLabel(mood)))),
     h('p', { class: 'bubble' }, text),
     canSpeak() ? btn : null,
+    canSpeak() && isIOS() ? h('p', { class: 'sound-hint' }, 'Pas de son ? Coupe le mode silencieux de l’iPhone.') : null,
   );
   if (opts.autoplay && canSpeak()) {
     setPlaying(true);

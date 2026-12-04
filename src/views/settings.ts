@@ -2,7 +2,7 @@ import { BETA, VERSION } from '../env';
 import { h, num, parsePoints, todayIso, toast } from '../dom';
 import { icon } from '../icons';
 import { exportBackup, getSettings, importBackup, resetAll, saveSettings, type Theme } from '../store';
-import { canSpeak, frenchVoices, onVoicesReady, speak } from '../voice';
+import { canSpeak, frenchVoices, isIOS, onVoicesReady, speak } from '../voice';
 import { largeTitle, segmented } from './ui';
 
 export function renderSettings(main: HTMLElement, onReset: () => void): void {
@@ -29,7 +29,7 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
   const fillVoices = () => {
     const voices = frenchVoices();
     voice.replaceChildren(
-      h('option', { value: '' }, 'Automatique'),
+      h('option', { value: '' }, 'Automatique (recommandé)'),
       ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === getSettings().voiceURI }, v.name)),
     );
   };
@@ -92,6 +92,9 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
           ),
         )
       : h('p', { class: 'footnote' }, 'La synthèse vocale n’est pas disponible sur cet appareil.'),
+    ...(canSpeak() && isIOS()
+      ? [h('p', { class: 'footnote' }, 'Sur iPhone, la voix est coupée en mode silencieux et suit le volume « Sonnerie ». Si une voix choisie reste muette, elle n’est pas téléchargée : reviens sur « Automatique » ou installe-la dans Réglages › Accessibilité › Contenu énoncé › Voix.')]
+      : []),
     h('h2', { class: 'section' }, 'Apparence'),
     segmented<Theme>([['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']], st.theme, (t) => void saveSettings({ theme: t })),
     h('h2', { class: 'section' }, 'Données'),

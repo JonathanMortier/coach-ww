@@ -851,3 +851,9 @@ input.switch:checked::after {
   margin-top: 24px;
   color: var(--tertiary);
 }
+
+.sound-hint {
+  margin: 8px 4px 0;
+  font-size: 12px;
+  color: var(--tertiary);
+}
