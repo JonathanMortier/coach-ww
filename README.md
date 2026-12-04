@@ -25,7 +25,7 @@ npm install
 npm run dev     # http://localhost:5173
 npm test        # tests de la logique du coach
 npm run build
-npm run icons   # régénère les icônes à partir de public/icon.svg
+npm run icons   # régénère les icônes à partir de docs/icon-1024.png
 ```
 
 ## Branches et mise en ligne (GitHub Pages)
