@@ -1,0 +1,52 @@
+# Coach WW
+
+PWA (iPhone + Android) : chaque soir, tu donnes tes points du jour à un sergent instructeur.
+Sous ton quota, il te félicite. Au-dessus, il t'engueule, de plus en plus fort selon le dépassement.
+Tout ce qu'il dit peut être écouté à voix haute.
+
+- **Front** : Vite + TypeScript, hébergé sur GitHub Pages, fonctionne hors ligne
+- **Voix** : synthèse vocale du téléphone (Web Speech API) : gratuite, sans serveur ni clé
+- **Données** : stockées sur le téléphone (IndexedDB). Export / import d'une sauvegarde JSON dans les Réglages
+
+## Fonctions
+
+- 1er lancement : prénom + points max par jour
+- **Ce soir** : saisie des points (jour courant ou jour oublié), anneau de progression, réaction du coach, bouton « Écouter »
+- Le coach cite parfois ton prénom (environ 4 fois sur 10), ne répète jamais la même phrase deux fois de suite, salue les séries de jours réussis et repère les récidives
+- **Progression** : courbe sur 7 j / 30 j / 90 j / tout, moyenne, taux de réussite, série en cours, liste des jours (toucher un jour pour le modifier)
+- **Réglages** : prénom, quota, voix, lecture automatique, thème clair/sombre, sauvegarde
+
+Les répliques sont dans [src/phrases.ts](src/phrases.ts) : ajoute les tiennes.
+
+## Développement
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm test        # tests de la logique du coach
+npm run build
+npm run icons   # régénère les icônes à partir de public/icon.svg
+```
+
+## Branches et mise en ligne (GitHub Pages)
+
+| Branche   | Rôle            | Adresse                                         | Nom sur l'iPhone |
+|-----------|-----------------|-------------------------------------------------|------------------|
+| `develop` | bêta, pour tester | `https://jonathanmortier.github.io/coach-ww/beta/` | Coach β          |
+| `main`    | version stable  | `https://jonathanmortier.github.io/coach-ww/`      | Coach WW         |
+
+On travaille sur `develop`. Chaque push lance les tests puis republie le site (le workflow
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) reconstruit les deux branches à chaque fois).
+Quand la bêta est validée :
+
+```bash
+git checkout main && git merge --ff-only develop && git push && git checkout develop
+```
+
+La bêta a sa propre base de données : ses saisies de test n'apparaissent pas dans la version stable.
+
+## Installer sur iPhone
+
+Ouvre l'URL dans Safari, puis **Partager → Sur l'écran d'accueil**, et lance l'appli depuis l'icône.
+L'appli installée n'a pas le même stockage que Safari : fais ta saisie depuis l'icône.
+Si le coach reste muet, vérifie que le bouton silencieux de l'iPhone n'est pas activé.

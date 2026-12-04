@@ -1,0 +1,78 @@
+name: Déploiement GitHub Pages
+
+# main    → version stable : https://<user>.github.io/coach-ww/
+# develop → version bêta   : https://<user>.github.io/coach-ww/beta/
+# GitHub Pages ne publie qu'un seul site : chaque déploiement reconstruit les deux branches.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm test
+
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Construire main (stable)
+        id: stable
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" main >/dev/null; then
+            git clone --depth 1 --branch main "https://github.com/${{ github.repository }}" stable
+            cd stable && npm ci && BASE="/${{ github.event.repository.name }}/" npm run build
+            mv dist ../site
+          else
+            # Pas encore de version stable : page d'attente qui renvoie vers la bêta.
+            mkdir site
+            printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=beta/"><a href="beta/">Coach WW bêta</a>\n' > site/index.html
+          fi
+
+      - name: Construire develop (bêta)
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" develop >/dev/null; then
+            git clone --depth 1 --branch develop "https://github.com/${{ github.repository }}" beta
+            cd beta && npm ci && BASE="/${{ github.event.repository.name }}/beta/" VITE_BETA=1 npm run build
+            mv dist ../site/beta
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
