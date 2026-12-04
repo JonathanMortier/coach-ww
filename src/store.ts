@@ -10,6 +10,7 @@ export interface Settings {
   autoSpeak: boolean;
   voiceURI: string; // '' = choix automatique
   theme: Theme;
+  explicit: boolean; // mode -18 (gros mots et insultes)
   lastKey?: string; // dernière phrase du coach
 }
 
@@ -19,7 +20,7 @@ const get = <T>(k: string) => idbGet<T>(k, db);
 const set = (k: string, v: unknown) => idbSet(k, v, db);
 const del = (k: string) => idbDel(k, db);
 
-const DEFAULTS: Settings = { name: '', maxPoints: 23, autoSpeak: true, voiceURI: '', theme: 'auto' };
+const DEFAULTS: Settings = { name: '', maxPoints: 23, autoSpeak: true, voiceURI: '', theme: 'auto', explicit: false };
 
 let settings: Settings = { ...DEFAULTS };
 let entries: Entries = {};

@@ -1,4 +1,13 @@
-import { INTRO, PHRASES, RELAPSE_PHRASES, STREAK_PHRASES, type Level } from './phrases';
+import {
+  INTRO,
+  PHRASES,
+  PHRASES_18,
+  RELAPSE_PHRASES,
+  RELAPSE_PHRASES_18,
+  STREAK_PHRASES,
+  STREAK_PHRASES_18,
+  type Level,
+} from './phrases';
 
 export type { Level };
 
@@ -16,6 +25,7 @@ export interface CoachInput {
   streak: number; // jours réussis d'affilée, aujourd'hui compris
   overStreak: number; // jours ratés d'affilée, aujourd'hui compris
   lastKey?: string; // phrase dite la dernière fois (évite les répétitions)
+  explicit?: boolean; // mode -18 : gros mots et insultes
   rng?: () => number;
 }
 
@@ -28,6 +38,9 @@ export interface CoachMessage {
 
 /** Probabilité de citer le prénom quand il est connu. */
 export const NAME_PROBABILITY = 0.4;
+
+/** En mode -18, probabilité de piocher une réplique grossière plutôt qu'une normale. */
+export const EXPLICIT_PROBABILITY = 0.6;
 
 export function levelFor(points: number, max: number): Level {
   if (points <= max) return points <= max - 3 ? 'bravo' : 'juste';
@@ -54,7 +67,10 @@ export function coachMessage(input: CoachInput): CoachMessage {
   const name = input.name.trim();
   const level = levelFor(points, max);
 
-  const all = PHRASES[level].map((t, i) => ({ t, key: `${level}:${i}` }));
+  const crude = input.explicit === true && rng() < EXPLICIT_PROBABILITY;
+  const all = crude
+    ? PHRASES_18[level].map((t, i) => ({ t, key: `x-${level}:${i}` }))
+    : PHRASES[level].map((t, i) => ({ t, key: `${level}:${i}` }));
   const fresh = all.filter((p) => p.key !== input.lastKey);
   const withName = fresh.filter((p) => p.t.includes('{name}'));
   const withoutName = fresh.filter((p) => !p.t.includes('{name}'));
@@ -72,8 +88,10 @@ export function coachMessage(input: CoachInput): CoachMessage {
   };
   let text = fill(chosen.t, vars);
   const angry = isAngry(level);
-  if (!angry && input.streak >= 3) text += ' ' + fill(pick(STREAK_PHRASES, rng), vars);
-  if (angry && input.overStreak >= 2) text += ' ' + fill(pick(RELAPSE_PHRASES, rng), vars);
+  const streakList = crude ? STREAK_PHRASES_18 : STREAK_PHRASES;
+  const relapseList = crude ? RELAPSE_PHRASES_18 : RELAPSE_PHRASES;
+  if (!angry && input.streak >= 3) text += ' ' + fill(pick(streakList, rng), vars);
+  if (angry && input.overStreak >= 2) text += ' ' + fill(pick(relapseList, rng), vars);
 
   return { level, text, key: chosen.key, angry };
 }

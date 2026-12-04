@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coachMessage, introMessage, levelFor, streaks, type Entries } from './coach';
-import { PHRASES } from './phrases';
+import { PHRASES, PHRASES_18 } from './phrases';
 
 /** Générateur pseudo-aléatoire déterministe. */
 function seeded(seed: number) {
@@ -69,10 +69,43 @@ describe('coachMessage', () => {
   });
 
   it('a assez de phrases avec et sans prénom à chaque niveau', () => {
-    for (const list of Object.values(PHRASES)) {
+    for (const list of [...Object.values(PHRASES), ...Object.values(PHRASES_18)]) {
       expect(list.filter((t) => t.includes('{name}')).length).toBeGreaterThanOrEqual(3);
       expect(list.filter((t) => !t.includes('{name}')).length).toBeGreaterThanOrEqual(5);
     }
+  });
+});
+
+describe('mode -18', () => {
+  const base = { max: 23, name: 'Julie', streak: 0, overStreak: 0 };
+  const crude = new Set(Object.values(PHRASES_18).flat());
+
+  it('n’utilise jamais de phrase grossière sans l’option', () => {
+    const rng = seeded(3);
+    for (const points of [5, 22, 24, 27, 40]) {
+      for (let i = 0; i < 100; i++) {
+        expect(coachMessage({ ...base, points, rng }).key).not.toMatch(/^x-/);
+      }
+    }
+  });
+
+  it('mélange phrases grossières et normales avec l’option', () => {
+    const rng = seeded(11);
+    const keys = Array.from({ length: 300 }, () => coachMessage({ ...base, points: 40, explicit: true, rng }).key);
+    const n = keys.filter((k) => k.startsWith('x-')).length;
+    expect(n).toBeGreaterThan(120);
+    expect(n).toBeLessThan(260);
+  });
+
+  it('remplit toutes les variables des phrases grossières', () => {
+    const rng = seeded(5);
+    for (const points of [5, 22, 24, 27, 40]) {
+      for (let i = 0; i < 80; i++) {
+        const { text } = coachMessage({ ...base, name: '', points, explicit: true, streak: 4, overStreak: 3, rng });
+        expect(text).not.toMatch(/[{}]/);
+      }
+    }
+    expect(crude.size).toBeGreaterThan(40);
   });
 });
 

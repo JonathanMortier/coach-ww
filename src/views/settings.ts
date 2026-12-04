@@ -25,6 +25,15 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
   const auto = h('input', { id: 'set-auto', type: 'checkbox', class: 'switch', checked: st.autoSpeak, role: 'switch' });
   auto.addEventListener('change', () => void saveSettings({ autoSpeak: auto.checked }));
 
+  const explicit = h('input', { id: 'set-explicit', type: 'checkbox', class: 'switch', checked: st.explicit, role: 'switch' });
+  explicit.addEventListener('change', () => {
+    if (explicit.checked && !confirm('Le mode -18 ajoute des gros mots et des insultes. Tu confirmes avoir 18 ans ou plus ?')) {
+      explicit.checked = false;
+      return;
+    }
+    void saveSettings({ explicit: explicit.checked }).then(() => toast(explicit.checked ? 'Mode -18 activé' : 'Mode -18 désactivé'));
+  });
+
   const voice = h('select', { id: 'set-voice' });
   const fillVoices = () => {
     const voices = frenchVoices();
@@ -77,6 +86,9 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
       h('label', { class: 'row field', for: 'set-max' }, h('span', null, 'Points max par jour'), max),
     ),
     h('p', { class: 'footnote' }, 'Changer le quota ne modifie pas les jours déjà saisis.'),
+    h('h2', { class: 'section' }, 'Ton du coach'),
+    h('div', { class: 'group' }, h('label', { class: 'row field', for: 'set-explicit' }, h('span', null, 'Mode -18'), explicit)),
+    h('p', { class: 'footnote' }, 'Interdit aux moins de 18 ans : le sergent jure et t’insulte copieusement.'),
     h('h2', { class: 'section' }, 'Voix du coach'),
     canSpeak()
       ? h(
