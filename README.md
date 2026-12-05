@@ -42,8 +42,12 @@ On travaille sur `develop`. Chaque push lance les tests puis republie le site (l
 Quand la bêta est validée :
 
 ```bash
-git checkout main && git merge --ff-only develop && git push && git checkout develop
+git checkout main && git merge --no-ff develop -m "Version stable" && git push && git checkout develop
 ```
+
+Toujours `--no-ff` : la fusion crée un commit propre à `main`. GitHub Pages identifie chaque déploiement
+par son commit ; si `main` pointait sur le même commit que la dernière bêta, GitHub ignorerait le
+déploiement et la version stable ne serait pas mise à jour.
 
 La bêta a sa propre base de données : ses saisies de test n'apparaissent pas dans la version stable.
 
