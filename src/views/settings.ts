@@ -88,7 +88,8 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
     ),
     h('p', { class: 'footnote' }, 'Changer le quota ne modifie pas les jours déjà saisis.'),
     h('h2', { class: 'section' }, 'Sexe'),
-    segmented<Gender>([['h', 'Homme'], ['f', 'Femme']], st.gender, (g) => void saveSettings({ gender: g }).then(() => toast('Enregistré'))),
+    // ︎ : symbole en texte (sinon l'iPhone l'affiche en emoji coloré).
+    segmented<Gender>([['h', '♂︎ Homme'], ['f', '♀︎ Femme']], st.gender, (g) => void saveSettings({ gender: g }).then(() => toast('Enregistré'))),
     h('p', { class: 'footnote' }, 'Le sergent accorde ses phrases (et ses insultes) en conséquence.'),
     h('h2', { class: 'section' }, 'Ton du coach'),
     h('div', { class: 'group' }, h('label', { class: 'row field', for: 'set-explicit' }, h('span', null, 'Mode -18'), explicit)),

@@ -65,17 +65,31 @@ function moodLabel(mood: Level | 'intro'): string {
   return { intro: 'Ton coach', bravo: 'Satisfait', juste: 'Méfiant', leger: 'Agacé', moyen: 'Furieux', grave: 'Hors de lui' }[mood];
 }
 
+// Observateur du grand titre affiché : un seul à la fois.
+let titleObserver: IntersectionObserver | null = null;
+
+/** Masque la barre compacte (changement d'écran). */
+export function resetNavbar(): void {
+  titleObserver?.disconnect();
+  titleObserver = null;
+  const bar = document.getElementById('navbar');
+  if (bar) {
+    bar.textContent = '';
+    bar.classList.remove('show');
+  }
+}
+
 /** Grand titre iOS + barre compacte qui apparaît au défilement. */
 export function largeTitle(title: string, subtitle?: string | Node, trailing?: Node): HTMLElement {
   const h1 = h('h1', null, title);
   const header = h('header', { class: 'large-title' }, h('div', { class: 'lt-row' }, h1, trailing ?? null), subtitle ? h('p', { class: 'subtitle' }, subtitle) : null);
   const bar = document.getElementById('navbar');
   if (bar) {
+    resetNavbar();
     bar.textContent = title;
-    bar.classList.remove('show');
-    const io = new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting), {
+    const io = (titleObserver = new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting), {
       rootMargin: '-44px 0px 0px 0px',
-    });
+    }));
     io.observe(h1);
   }
   return header;

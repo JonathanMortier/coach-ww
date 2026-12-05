@@ -8,7 +8,7 @@ export function renderOnboarding(main: HTMLElement, done: () => void): void {
   const max = h('input', { id: 'ob-max', type: 'text', inputMode: 'decimal', value: '23', required: true });
   const err = h('p', { class: 'error', role: 'alert' });
   let gender: Gender | '' = '';
-  const sex = segmented<Gender | ''>([['h', 'Homme'], ['f', 'Femme']], '', (g) => {
+  const sex = segmented<Gender | ''>([['h', '♂\uFE0E Homme'], ['f', '♀\uFE0E Femme']], '', (g) => {
     gender = g;
     err.textContent = '';
   });

@@ -6,6 +6,7 @@ import { renderHistory } from './views/history';
 import { renderOnboarding } from './views/onboarding';
 import { renderSettings } from './views/settings';
 import { renderToday } from './views/today';
+import { resetNavbar } from './views/ui';
 import { onSpeechError, stopSpeaking } from './voice';
 import './style.css';
 
@@ -24,6 +25,7 @@ document.body.append(nav);
 
 function route() {
   stopSpeaking();
+  resetNavbar();
   window.scrollTo(0, 0);
   if (!isOnboarded()) {
     nav.hidden = true;
@@ -47,7 +49,11 @@ function route() {
       renderHistory(main);
       break;
     case 'settings':
-      renderSettings(main, route);
+      renderSettings(main, () => {
+        // Après « Tout effacer » : adresse nette, puis écran d'accueil comme au 1er lancement.
+        history.replaceState(null, '', location.pathname + location.search);
+        route();
+      });
       break;
     default:
       renderToday(main, arg && /^\d{4}-\d{2}-\d{2}$/.test(arg) ? arg : undefined);
