@@ -857,3 +857,33 @@ input.switch:checked::after {
   font-size: 12px;
   color: var(--tertiary);
 }
+
+/* Anneau-molette */
+.ring-box {
+  touch-action: none; /* le doigt fait tourner l'anneau au lieu de faire défiler la page */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  border-radius: 50%;
+}
+.ring-box.dragging {
+  cursor: grabbing;
+}
+.ring-box.dragging .ring circle {
+  transition: none; /* suit le doigt sans retard */
+}
+.ring .ring-knob {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.12);
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+  transition: none;
+}
+.ring-box.dragging .ring-knob {
+  r: 13;
+}
+.ring-hint {
+  margin: -10px 0 0;
+  font-size: 13px;
+  color: var(--tertiary);
+}

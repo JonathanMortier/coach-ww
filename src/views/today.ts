@@ -11,6 +11,8 @@ function ring(points: number, max: number): SVGElement {
   const over = points > max;
   const main = Math.min(ratio, 1);
   const extra = over ? Math.min(ratio - 1, 1) : 0;
+  // Poignée au bout de l'arc : montre qu'on peut faire tourner l'anneau.
+  const a = ((ratio % 1 || (ratio > 0 ? 1 : 0)) * 2 * Math.PI) - Math.PI / 2;
   return s(
     'svg',
     { viewBox: '0 0 220 220', class: 'ring', 'aria-hidden': 'true' },
@@ -19,7 +21,69 @@ function ring(points: number, max: number): SVGElement {
     ...(extra > 0
       ? [s('circle', { cx: 110, cy: 110, r, class: 'ring-over', 'stroke-dasharray': `${extra * c} ${c}`, transform: 'rotate(-90 110 110)' })]
       : []),
+    s('circle', { cx: 110 + r * Math.cos(a), cy: 110 + r * Math.sin(a), r: 10, class: 'ring-knob' }),
   );
+}
+
+/**
+ * Molette : faire tourner l'anneau du doigt. Un tour complet = le quota du jour,
+ * sens des aiguilles d'une montre = plus, sens inverse = moins.
+ */
+function dial(box: HTMLElement, max: number, get: () => number, set: (v: number) => void): void {
+  let last: number | null = null; // angle précédent du doigt
+  let turned = 0; // angle cumulé depuis le début du geste
+  let start = 0;
+  const step = (2 * Math.PI) / Math.max(1, max);
+
+  const angle = (e: PointerEvent) => {
+    const r = box.getBoundingClientRect();
+    const x = e.clientX - (r.left + r.width / 2);
+    const y = e.clientY - (r.top + r.height / 2);
+    return Math.hypot(x, y) < r.width * 0.12 ? null : Math.atan2(y, x); // trop près du centre : instable
+  };
+
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    box.setPointerCapture(e.pointerId);
+    last = angle(e);
+    turned = 0;
+    start = get();
+    box.classList.add('dragging');
+    (document.activeElement as HTMLElement | null)?.blur?.(); // referme le clavier
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!box.hasPointerCapture(e.pointerId)) return;
+    const a = angle(e);
+    if (a === null) return;
+    if (last !== null) {
+      let d = a - last;
+      if (d > Math.PI) d -= 2 * Math.PI;
+      if (d < -Math.PI) d += 2 * Math.PI;
+      turned += d; // angle croissant = sens des aiguilles d'une montre (axe Y vers le bas)
+    }
+    last = a;
+    const v = Math.max(0, Math.round(start + turned / step));
+    if (v !== get()) {
+      set(v);
+      navigator.vibrate?.(6);
+    }
+    // En butée à 0 : on ne « stocke » pas de tours négatifs.
+    if (v === 0 && start + turned / step < 0) turned = -start * step;
+  });
+  const end = (e: PointerEvent) => {
+    if (box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
+    last = null;
+    box.classList.remove('dragging');
+  };
+  box.addEventListener('pointerup', end);
+  box.addEventListener('pointercancel', end);
+
+  box.addEventListener('keydown', (e) => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    set(Math.max(0, Math.round(get()) + d));
+  });
 }
 
 export function renderToday(main: HTMLElement, requested = todayIso()): void {
@@ -38,7 +102,13 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
     value: existing ? num(existing.points) : '',
     'aria-label': 'Points mangés',
   });
-  const ringBox = h('div', { class: 'ring-box' });
+  const ringBox = h('div', {
+    class: 'ring-box',
+    role: 'slider',
+    tabIndex: 0,
+    'aria-label': 'Points mangés : fais tourner l’anneau',
+    'aria-valuemin': '0',
+  });
   const ringValue = h('strong', { class: 'ring-value' });
   const ringSub = h('span', { class: 'ring-sub' });
   const result = h('div', { class: 'result' });
@@ -50,6 +120,8 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
     const left = max - p;
     ringSub.textContent = left >= 0 ? `sur ${num(max)} · reste ${num(left)}` : `sur ${num(max)} · +${num(-left)}`;
     ringBox.classList.toggle('over', left < 0);
+    ringBox.setAttribute('aria-valuenow', String(p));
+    ringBox.setAttribute('aria-valuetext', `${num(p)} points sur ${num(max)}`);
   };
   const bump = (d: number) => {
     const p = Math.max(0, (parsePoints(input.value) ?? 0) + d);
@@ -57,6 +129,15 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
     refresh();
   };
   input.addEventListener('input', refresh);
+  dial(
+    ringBox,
+    max,
+    () => parsePoints(input.value) ?? 0,
+    (v) => {
+      input.value = num(v);
+      refresh();
+    },
+  );
 
   const submit = (e: Event) => {
     e.preventDefault();
@@ -116,6 +197,7 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
       'form',
       { class: 'card entry', onsubmit: submit },
       ringBox,
+      h('p', { class: 'ring-hint' }, 'Fais tourner l’anneau du doigt'),
       greeting,
       h(
         'div',
