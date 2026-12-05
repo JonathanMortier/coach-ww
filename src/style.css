@@ -572,33 +572,20 @@ input.switch:checked::after {
 
 .avatar {
   flex: none;
+  display: block;
+  border-radius: 22%;
+  background: #fbf5e9;
+  box-shadow: 0 0 0 2px var(--separator);
+  object-fit: cover;
 }
-.av-bg {
-  fill: var(--red);
+.avatar.mood-bravo,
+.avatar.mood-juste {
+  box-shadow: 0 0 0 3px var(--green);
 }
-.av-crease {
-  stroke: var(--red);
-}
-.mood-bravo .av-bg,
-.mood-juste .av-bg {
-  fill: var(--green);
-}
-.mood-bravo .av-crease,
-.mood-juste .av-crease {
-  stroke: var(--green);
-}
-.mood-leger .av-bg,
-.mood-moyen .av-bg,
-.mood-grave .av-bg {
-  fill: var(--red);
-}
-.mood-leger .av-crease,
-.mood-moyen .av-crease,
-.mood-grave .av-crease {
-  stroke: var(--red);
-}
-.av-mouth {
-  fill: #7a1510;
+.avatar.mood-leger,
+.avatar.mood-moyen,
+.avatar.mood-grave {
+  box-shadow: 0 0 0 3px var(--red);
 }
 
 @keyframes pop {
@@ -766,8 +753,12 @@ input.switch:checked::after {
   display: flex;
   justify-content: center;
 }
-.onboarding .hero svg {
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.18));
+.onboarding .hero img {
+  /* Cochon détouré : pas de cadre ni de fond, seulement une ombre qui suit sa forme. */
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16));
   animation: pop 0.6s cubic-bezier(0.2, 1.3, 0.5, 1) both;
 }
 .onboarding h1 {
@@ -886,4 +877,140 @@ input.switch:checked::after {
   margin: -10px 0 0;
   font-size: 13px;
   color: var(--tertiary);
+}
+
+/* Feuille de confirmation (style iOS) */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0);
+  transition: background 0.25s;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom));
+}
+.sheet-overlay.open {
+  background: rgba(0, 0, 0, 0.4);
+}
+.sheet {
+  width: 100%;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateY(110%);
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sheet-overlay.open .sheet {
+  transform: none;
+}
+.sheet-group {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+.sheet-msg {
+  margin: 0;
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 0.5px solid var(--separator);
+}
+.sheet-btn {
+  display: block;
+  width: 100%;
+  min-height: 57px;
+  border: 0;
+  background: var(--bar);
+  color: var(--accent);
+  font-size: 20px;
+}
+.sheet-group .sheet-btn {
+  background: none;
+}
+.sheet-btn.destructive {
+  color: var(--red);
+}
+.sheet-btn.cancel {
+  border-radius: 14px;
+  font-weight: 600;
+  background: var(--card);
+}
+.sheet-btn:active {
+  background: var(--fill);
+}
+
+/* Choix Homme / Femme : bleu et rose (teinte légère, couleur pleine quand choisi) */
+.segmented.gender {
+  gap: 6px;
+  background: none;
+  padding: 0;
+}
+.segmented.gender button {
+  border-radius: 9px;
+  min-height: 44px; /* taille tactile minimale iOS */
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
+.segmented.gender button[data-value='h'] {
+  background: rgba(10, 132, 255, 0.14);
+  color: #0059b3; /* contraste ≥ 4,5:1 sur la teinte claire */
+}
+.segmented.gender button[data-value='f'] {
+  background: rgba(255, 55, 145, 0.14);
+  color: #b0135c;
+}
+.segmented.gender button[data-value='h'].on {
+  background: #0070e0; /* blanc dessus : 4,8:1 */
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 112, 224, 0.35);
+}
+.segmented.gender button[data-value='f'].on {
+  background: #d81b7a; /* blanc dessus : 4,8:1 */
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(216, 27, 122, 0.35);
+}
+:root[data-theme='dark'] .segmented.gender button[data-value='h']:not(.on) {
+  color: #64b5ff;
+}
+:root[data-theme='dark'] .segmented.gender button[data-value='f']:not(.on) {
+  color: #ff7ab8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .segmented.gender button[data-value='h']:not(.on) {
+    color: #64b5ff;
+  }
+  :root:not([data-theme='light']) .segmented.gender button[data-value='f']:not(.on) {
+    color: #ff7ab8;
+  }
+}
+
+/* Choix Homme / Femme placé dans le bloc du prénom (accueil) */
+.row.sex-row {
+  padding-top: 6px;
+  padding-bottom: 10px;
+}
+.row.sex-row .segmented {
+  flex: 1;
+  margin: 0;
+}
+
+/* Accueil : les valeurs saisies en couleur de texte (le gris faisait penser à un exemple) */
+.onboarding .row.field input[type='text'] {
+  color: var(--text);
+}
+.onboarding .footnote {
+  margin-top: -10px;
+}
+/* Erreur : le champ en cause est signalé */
+.row.invalid > span {
+  color: var(--red-text);
+}
+.segmented.invalid {
+  animation: shake 0.4s both;
 }

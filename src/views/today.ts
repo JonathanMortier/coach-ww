@@ -2,7 +2,7 @@ import { coachMessage, streaks } from '../coach';
 import { addDays, dayLabel, h, num, parsePoints, s, todayIso, toast } from '../dom';
 import { icon } from '../icons';
 import { deleteEntry, getEntries, getSettings, saveEntry, saveSettings } from '../store';
-import { coachCard, largeTitle } from './ui';
+import { coachCard, confirmSheet, largeTitle } from './ui';
 
 function ring(points: number, max: number): SVGElement {
   const r = 84;
@@ -169,7 +169,7 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
       type: 'button',
       hidden: !existing,
       onclick: async () => {
-        if (!confirm(`Supprimer la saisie du ${dayLabel(date).toLowerCase()} ?`)) return;
+        if (!(await confirmSheet(`Supprimer la saisie du ${dayLabel(date).toLowerCase()} ?`, 'Supprimer', { destructive: true }))) return;
         await deleteEntry(date);
         renderToday(main, date);
         toast('Saisie supprimée');
@@ -189,7 +189,7 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
 
   const greeting = existing
     ? null
-    : h('p', { class: 'hint' }, isToday ? `Alors ${settings.name}, combien de points aujourd’hui ?` : 'Saisie oubliée ? Le sergent écoute.');
+    : h('p', { class: 'hint' }, isToday ? `Alors ${settings.name}, combien de points aujourd’hui ?` : 'Saisie oubliée ? Coach Pig écoute.');
 
   main.replaceChildren(
     largeTitle(isToday ? 'Ce soir' : 'Rattrapage', dateNav),

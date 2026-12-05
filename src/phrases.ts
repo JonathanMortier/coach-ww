@@ -1,5 +1,5 @@
 /**
- * Répliques du sergent.
+ * Répliques de Coach Pig.
  * Variables : {name} prénom · {points} points du jour (nombre) · {max} max du jour (nombre)
  *             {over} dépassement (« 3 points ») · {left} reste (« 2 points »)
  *             {streak} jours réussis d'affilée · {overStreak} jours ratés d'affilée
@@ -21,7 +21,7 @@ export const PHRASES: Record<Level, string[]> = {
     '{name}, médaille du mérite alimentaire. En chocolat ? Non. Évidemment non.',
     'Bien joué. Je n’ai rien à crier ce soir, et franchement ça m’ennuie.',
     '{points} sur {max} ! Je range mon sifflet pour ce soir.',
-    'Voilà une recrue qui écoute son sergent. Continue comme ça, {name}.',
+    'Voilà une recrue qui écoute Coach Pig. Continue comme ça, {name}.',
     'Bravo ! Ton jean t’envoie ses remerciements.',
     'Superbe journée. Demain on remet ça : même heure, même rigueur.',
     'Impeccable. Je vais devoir trouver quelqu’un d’autre à engueuler ce soir.',
@@ -31,7 +31,7 @@ export const PHRASES: Record<Level, string[]> = {
     '{points} sur {max}. Je ne savais pas que tu en étais capable. Sincèrement, j’avais parié contre toi.',
     'Bien. Ne prends pas la grosse tête, c’est la seule chose qui a le droit de grossir ici.',
     '{name}, le régiment t’accorde une soirée de repos. Une soirée. Pas un week-end.',
-    'Tu as {left} d’avance. Le sergent appelle ça de la stratégie. Le frigo appelle ça de la trahison.',
+    'Tu as {left} d’avance. Coach Pig appelle ça de la stratégie. Le frigo appelle ça de la trahison.',
     'Félicitations. Tu viens de prouver que tu sais compter et te retenir. Deux exploits le même jour.',
     'Résultat honorable. Je note ça dans mon carnet, à l’encre, pour que tu ne puisses pas l’effacer.',
     '{name}, même le pigeon de la cour t’a [salué|saluée]. Je l’ai vu.',
@@ -47,7 +47,7 @@ export const PHRASES: Record<Level, string[]> = {
     'Réussi, mais sans panache. Demain, on vise un peu plus bas.',
     'Dans les règles, {name}. Tout juste dans les règles. Je t’ai à l’œil.',
     'C’est bon. Et non, ça ne mérite pas un dessert pour fêter ça.',
-    'Limite, mais réglementaire. Le sergent accepte. Le sergent surveille.',
+    'Limite, mais réglementaire. Coach Pig accepte. Coach Pig surveille.',
     'Tu as fait le funambule toute la journée. Un jour, tu vas tomber, et je serai là.',
     '{name}, tu as gratté jusqu’au dernier point comme un rat sur un fromage.',
     'Réussi. Mais ne crois pas que je n’ai pas vu ton petit sourire de [contrebandier|contrebandière].',
@@ -196,7 +196,7 @@ export const PHRASES_18: Record<Level, string[]> = {
 
 /** Ajouté après un jour réussi quand la série atteint 3 jours. */
 export const STREAK_PHRASES = [
-  'Et ça fait {streak} jours de suite. Le sergent est presque ému.',
+  'Et ça fait {streak} jours de suite. Coach Pig est presque ému.',
   '{streak} jours d’affilée dans les clous. Tu commences à me faire peur. Continue.',
   'Série en cours : {streak} jours. Si ça continue, je vais devoir sourire.',
   '{streak} jours de suite. Je ne sais pas qui tu as payé, mais continue de payer.',
@@ -223,4 +223,4 @@ export const RELAPSE_PHRASES_18 = [
 ];
 
 export const INTRO =
-  'Bonjour {name} ! Je suis ton sergent. Chaque soir, tu me donnes tes points. Si tu restes sous les {max}, je te félicite. Sinon… tu vas m’entendre.';
+  'Bonjour {name} ! Je suis Coach Pig, ton coach. Chaque soir, tu me donnes tes points. Si tu restes sous les {max}, je te félicite. Sinon… tu vas m’entendre.';

@@ -1,30 +1,21 @@
 import { coachMessage, type CoachMessage, type Level } from '../coach';
-import { h, s } from '../dom';
+import { h } from '../dom';
 import { icon } from '../icons';
 import { canSpeak, isIOS, speak, stopSpeaking } from '../voice';
 
-/** Tête du sergent (même dessin que l'icône de l'appli). */
-export function avatar(size = 56, mood: Level | 'intro' = 'intro'): SVGElement {
-  const angry = mood === 'leger' || mood === 'moyen' || mood === 'grave';
-  const brows = angry ? 'M160 282 L232 306 M352 282 L280 306' : 'M164 296 L232 290 M348 296 L280 290';
-  const mouth =
-    mood === 'grave' || mood === 'moyen'
-      ? [s('ellipse', { cx: 256, cy: 420, rx: 58, ry: 40, fill: '#fff' }), s('ellipse', { cx: 256, cy: 426, rx: 40, ry: 26, class: 'av-mouth' })]
-      : angry
-        ? [s('path', { d: 'M206 428 L306 428', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round' })]
-        : [s('path', { d: 'M196 404 Q256 456 316 404', stroke: '#fff', 'stroke-width': 22, 'stroke-linecap': 'round', fill: 'none' })];
-  return s(
-    'svg',
-    { viewBox: '0 0 512 512', width: size, height: size, class: `avatar mood-${mood}`, 'aria-hidden': 'true' },
-    s('rect', { width: 512, height: 512, rx: 114, class: 'av-bg' }),
-    s('path', { d: 'M160 196 L196 96 Q256 64 316 96 L352 196 Z', fill: '#fff' }),
-    s('path', { d: 'M256 76 L256 120', class: 'av-crease', 'stroke-width': 10, 'stroke-linecap': 'round' }),
-    s('ellipse', { cx: 256, cy: 204, rx: 196, ry: 30, fill: '#fff' }),
-    s('path', { d: brows, stroke: '#fff', 'stroke-width': 24, 'stroke-linecap': 'round' }),
-    s('circle', { cx: 204, cy: 340, r: 17, fill: '#fff' }),
-    s('circle', { cx: 308, cy: 340, r: 17, fill: '#fff' }),
-    ...mouth,
-  );
+/**
+ * Tête du coach : le cochon de l'icône (public/coach-pig.png).
+ * L'humeur se voit au liseré coloré (vert = content, rouge = en colère).
+ */
+export function avatar(size = 56, mood: Level | 'intro' = 'intro'): HTMLImageElement {
+  return h('img', {
+    src: `${import.meta.env.BASE_URL}coach-pig.png`,
+    width: size,
+    height: size,
+    alt: '',
+    draggable: false,
+    class: `avatar mood-${mood}`,
+  });
 }
 
 /** Carte du coach : avatar, bulle et bouton « Écouter ». */
@@ -48,7 +39,7 @@ export function coachCard(text: string, mood: Level | 'intro', opts: { autoplay?
   const card = h(
     'section',
     { class: `coach level-${mood}${angry ? ' angry' : ''}`, 'aria-live': 'polite' },
-    h('div', { class: 'coach-head' }, avatar(52, mood), h('div', null, h('strong', null, 'Sergent'), h('small', null, moodLabel(mood)))),
+    h('div', { class: 'coach-head' }, avatar(52, mood), h('div', null, h('strong', null, 'Coach Pig'), h('small', null, moodLabel(mood)))),
     h('p', { class: 'bubble' }, text),
     canSpeak() ? btn : null,
     canSpeak() && isIOS() ? h('p', { class: 'sound-hint' }, 'Pas de son ? Coupe le mode silencieux de l’iPhone.') : null,
@@ -95,12 +86,12 @@ export function largeTitle(title: string, subtitle?: string | Node, trailing?: N
   return header;
 }
 
-export function segmented<T extends string>(options: [T, string][], value: T, onChange: (v: T) => void): HTMLElement {
-  const el = h('div', { class: 'segmented', role: 'radiogroup' });
+export function segmented<T extends string>(options: [T, string][], value: T, onChange: (v: T) => void, variant = ''): HTMLElement {
+  const el = h('div', { class: `segmented ${variant}`.trim(), role: 'radiogroup' });
   const render = (v: T) =>
     el.replaceChildren(
       ...options.map(([k, label]) =>
-        h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === v), class: k === v ? 'on' : '', onclick: () => { render(k); onChange(k); } }, label),
+        h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === v), 'data-value': k, class: k === v ? 'on' : '', onclick: () => { render(k); onChange(k); } }, label),
       ),
     );
   render(value);
@@ -109,3 +100,45 @@ export function segmented<T extends string>(options: [T, string][], value: T, on
 
 export type { CoachMessage };
 export { coachMessage };
+
+/**
+ * Feuille de confirmation façon iOS, dans l'appli. Remplace window.confirm(),
+ * que certains navigateurs et applis installées bloquent (il répond alors « non » sans rien afficher).
+ */
+export function confirmSheet(message: string, confirmLabel: string, opts: { destructive?: boolean } = {}): Promise<boolean> {
+  return new Promise((resolve) => {
+    const previous = document.activeElement as HTMLElement | null;
+    const close = (ok: boolean) => {
+      overlay.classList.remove('open');
+      document.removeEventListener('keydown', onKey);
+      setTimeout(() => overlay.remove(), 250);
+      previous?.focus?.();
+      resolve(ok);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close(false);
+    };
+    const cancel = h('button', { type: 'button', class: 'sheet-btn cancel', onclick: () => close(false) }, 'Annuler');
+    const overlay = h(
+      'div',
+      { class: 'sheet-overlay', onclick: (e: Event) => e.target === overlay && close(false) },
+      h(
+        'div',
+        { class: 'sheet', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': message },
+        h(
+          'div',
+          { class: 'sheet-group' },
+          h('p', { class: 'sheet-msg' }, message),
+          h('button', { type: 'button', class: `sheet-btn${opts.destructive ? ' destructive' : ''}`, onclick: () => close(true) }, confirmLabel),
+        ),
+        cancel,
+      ),
+    );
+    document.body.append(overlay);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      cancel.focus();
+    });
+  });
+}

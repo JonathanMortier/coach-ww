@@ -4,7 +4,7 @@ import { icon } from '../icons';
 import type { Gender } from '../coach';
 import { exportBackup, getSettings, importBackup, resetAll, saveSettings, type Theme } from '../store';
 import { canSpeak, frenchVoices, isIOS, onVoicesReady, speak } from '../voice';
-import { largeTitle, segmented } from './ui';
+import { confirmSheet, largeTitle, segmented } from './ui';
 
 export function renderSettings(main: HTMLElement, onReset: () => void): void {
   const st = getSettings();
@@ -27,8 +27,11 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
   auto.addEventListener('change', () => void saveSettings({ autoSpeak: auto.checked }));
 
   const explicit = h('input', { id: 'set-explicit', type: 'checkbox', class: 'switch', checked: st.explicit, role: 'switch' });
-  explicit.addEventListener('change', () => {
-    if (explicit.checked && !confirm('Le mode -18 ajoute des gros mots et des insultes. Tu confirmes avoir 18 ans ou plus ?')) {
+  explicit.addEventListener('change', async () => {
+    if (
+      explicit.checked &&
+      !(await confirmSheet('Le mode -18 ajoute des gros mots et des insultes. Tu confirmes avoir 18 ans ou plus ?', 'J’ai 18 ans ou plus'))
+    ) {
       explicit.checked = false;
       return;
     }
@@ -89,11 +92,11 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
     h('p', { class: 'footnote' }, 'Changer le quota ne modifie pas les jours déjà saisis.'),
     h('h2', { class: 'section' }, 'Sexe'),
     // ︎ : symbole en texte (sinon l'iPhone l'affiche en emoji coloré).
-    segmented<Gender>([['h', '♂︎ Homme'], ['f', '♀︎ Femme']], st.gender, (g) => void saveSettings({ gender: g }).then(() => toast('Enregistré'))),
-    h('p', { class: 'footnote' }, 'Le sergent accorde ses phrases (et ses insultes) en conséquence.'),
+    segmented<Gender>([['h', '♂︎ Homme'], ['f', '♀︎ Femme']], st.gender, (g) => void saveSettings({ gender: g }).then(() => toast('Enregistré')), 'gender'),
+    h('p', { class: 'footnote' }, 'Coach Pig accorde ses phrases (et ses insultes) en conséquence.'),
     h('h2', { class: 'section' }, 'Ton du coach'),
     h('div', { class: 'group' }, h('label', { class: 'row field', for: 'set-explicit' }, h('span', null, 'Mode -18'), explicit)),
-    h('p', { class: 'footnote' }, 'Interdit aux moins de 18 ans : le sergent jure et t’insulte copieusement.'),
+    h('p', { class: 'footnote' }, 'Interdit aux moins de 18 ans : Coach Pig jure et t’insulte copieusement.'),
     h('h2', { class: 'section' }, 'Voix du coach'),
     canSpeak()
       ? h(
@@ -126,7 +129,7 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
           class: 'row action destructive',
           type: 'button',
           onclick: async () => {
-            if (!confirm('Effacer le prénom, les réglages et tout l’historique ? C’est définitif.')) return;
+            if (!(await confirmSheet('Effacer le prénom, les réglages et tout l’historique ? C’est définitif.', 'Tout effacer', { destructive: true }))) return;
             await resetAll();
             onReset();
           },
