@@ -11,6 +11,9 @@ import {
 
 export type { Level };
 
+/** Sexe de l'utilisateur : h = homme, f = femme. */
+export type Gender = 'h' | 'f';
+
 /** Une saisie : points mangés et max en vigueur ce jour-là (le max peut changer dans le temps). */
 export interface Entry {
   points: number;
@@ -26,6 +29,7 @@ export interface CoachInput {
   overStreak: number; // jours ratés d'affilée, aujourd'hui compris
   lastKey?: string; // phrase dite la dernière fois (évite les répétitions)
   explicit?: boolean; // mode -18 : gros mots et insultes
+  gender?: Gender; // accords des phrases (masculin par défaut)
   rng?: () => number;
 }
 
@@ -55,8 +59,13 @@ export const isAngry = (level: Level) => level === 'leger' || level === 'moyen' 
 const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 const pts = (n: number) => `${fmt(n)} point${Math.abs(n) >= 2 ? 's' : ''}`;
 
+/** Choisit la forme selon le sexe : « [tombé|tombée] » → « tombé » ou « tombée ». */
+export function genderize(template: string, gender: Gender = 'h'): string {
+  return template.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, m: string, f: string) => (gender === 'f' ? f : m));
+}
+
 export function fill(template: string, v: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+  return genderize(template, v.gender === 'f' ? 'f' : 'h').replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
 }
 
 const pick = <T>(list: T[], rng: () => number): T => list[Math.floor(rng() * list.length) % list.length];
@@ -85,6 +94,7 @@ export function coachMessage(input: CoachInput): CoachMessage {
     left: pts(Math.max(0, max - points)),
     streak: String(input.streak),
     overStreak: String(input.overStreak),
+    gender: input.gender ?? 'h',
   };
   let text = fill(chosen.t, vars);
   const angry = isAngry(level);

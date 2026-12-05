@@ -10,13 +10,13 @@ Tout ce qu'il dit peut être écouté à voix haute.
 
 ## Fonctions
 
-- 1er lancement : prénom + points max par jour
+- 1er lancement : prénom, sexe (homme / femme) + points max par jour. Le coach accorde ses phrases selon le sexe (« tu es tombé / tombée », « gros porc / grosse truie »…), modifiable dans les Réglages
 - **Ce soir** : saisie des points (jour courant ou jour oublié), anneau de progression, réaction du coach, bouton « Écouter »
 - Le coach cite parfois ton prénom (environ 4 fois sur 10), ne répète jamais la même phrase deux fois de suite, salue les séries de jours réussis et repère les récidives
 - **Progression** : courbe sur 7 j / 30 j / 90 j / tout, moyenne, taux de réussite, série en cours, liste des jours (toucher un jour pour le modifier)
 - Une centaine de répliques au ton varié : fier, absurde, pince-sans-rire, franchement méchant
 - **Mode -18** (Réglages, désactivé par défaut, confirmation d'âge) : le sergent jure et insulte ; environ 6 répliques sur 10 viennent alors du lot grossier
-- **Réglages** : prénom, quota, mode -18, voix, lecture automatique, thème clair/sombre, sauvegarde
+- **Réglages** : prénom, sexe, quota, mode -18, voix, lecture automatique, thème clair/sombre, sauvegarde
 
 Les répliques sont dans [src/phrases.ts](src/phrases.ts) : ajoute les tiennes.
 

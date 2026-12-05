@@ -1,11 +1,12 @@
 import { createStore, del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
 import { BETA, KEY_PREFIX } from './env';
-import type { Entries, Entry } from './coach';
+import type { Entries, Entry, Gender } from './coach';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
 export interface Settings {
   name: string;
+  gender: Gender; // accords des phrases du coach
   maxPoints: number;
   autoSpeak: boolean;
   voiceURI: string; // '' = choix automatique
@@ -20,7 +21,7 @@ const get = <T>(k: string) => idbGet<T>(k, db);
 const set = (k: string, v: unknown) => idbSet(k, v, db);
 const del = (k: string) => idbDel(k, db);
 
-const DEFAULTS: Settings = { name: '', maxPoints: 23, autoSpeak: true, voiceURI: '', theme: 'auto', explicit: false };
+const DEFAULTS: Settings = { name: '', gender: 'h', maxPoints: 23, autoSpeak: true, voiceURI: '', theme: 'auto', explicit: false };
 
 let settings: Settings = { ...DEFAULTS };
 let entries: Entries = {};

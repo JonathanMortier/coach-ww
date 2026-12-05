@@ -69,7 +69,7 @@ export function renderToday(main: HTMLElement, requested = todayIso()): void {
     input.blur();
     const entries = { ...getEntries(), [date]: { points, max } };
     const { streak, overStreak } = streaks(entries, date);
-    const msg = coachMessage({ points, max, name: settings.name, streak, overStreak, lastKey: settings.lastKey, explicit: settings.explicit });
+    const msg = coachMessage({ points, max, name: settings.name, streak, overStreak, lastKey: settings.lastKey, explicit: settings.explicit, gender: settings.gender });
     // La voix part tout de suite, dans le geste : condition pour que l'iPhone accepte de parler.
     const card = coachCard(msg.text, msg.level, { autoplay: settings.autoSpeak });
     result.replaceChildren(card);

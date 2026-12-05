@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coachMessage, introMessage, levelFor, streaks, type Entries } from './coach';
+import { coachMessage, genderize, introMessage, levelFor, streaks, type Entries } from './coach';
 import { PHRASES, PHRASES_18 } from './phrases';
 
 /** Générateur pseudo-aléatoire déterministe. */
@@ -73,6 +73,37 @@ describe('coachMessage', () => {
       expect(list.filter((t) => t.includes('{name}')).length).toBeGreaterThanOrEqual(3);
       expect(list.filter((t) => !t.includes('{name}')).length).toBeGreaterThanOrEqual(5);
     }
+  });
+});
+
+describe('accords selon le sexe', () => {
+  const base = { max: 23, name: 'Julie', streak: 4, overStreak: 3 };
+  const all = [...Object.values(PHRASES), ...Object.values(PHRASES_18)].flat();
+
+  it('choisit la bonne forme', () => {
+    expect(genderize('tu es [tombé|tombée]', 'h')).toBe('tu es tombé');
+    expect(genderize('tu es [tombé|tombée]', 'f')).toBe('tu es tombée');
+    expect(genderize('[gros|grosse] [porc|truie]')).toBe('gros porc');
+  });
+
+  it('a des crochets bien formés dans toutes les phrases', () => {
+    for (const t of all) {
+      for (const g of ['h', 'f'] as const) expect(genderize(t, g)).not.toMatch(/[[\]|]/);
+    }
+  });
+
+  it('accorde les messages du coach', () => {
+    const rng = seeded(9);
+    for (const gender of ['h', 'f'] as const) {
+      for (const points of [5, 22, 24, 27, 40]) {
+        for (let i = 0; i < 80; i++) {
+          const { text } = coachMessage({ ...base, points, gender, explicit: true, rng });
+          expect(text).not.toMatch(/[[\]|{}]/);
+        }
+      }
+    }
+    const f = (points: number) => coachMessage({ ...base, name: '', points, gender: 'f', rng: () => 0 }).text;
+    expect(f(5)).toContain('Repos, soldate');
   });
 });
 
