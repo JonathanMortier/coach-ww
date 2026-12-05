@@ -7,7 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 const base = process.env.BASE ?? '/';
 const beta = process.env.VITE_BETA === '1';
 // Titre de l'écran d'accueil iPhone (index.html).
-process.env.VITE_APP_TITLE = beta ? 'Coach β' : 'Coach WW';
+process.env.VITE_APP_TITLE = beta ? 'Coach Pig β' : 'Coach Pig';
 const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 export default defineConfig({
@@ -19,8 +19,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: base,
-        name: beta ? 'Coach WW β' : 'Coach WW',
-        short_name: beta ? 'Coach β' : 'Coach WW',
+        name: beta ? 'Coach Pig β' : 'Coach Pig',
+        short_name: beta ? 'Coach Pig β' : 'Coach Pig',
         description: 'Ton coach points du soir : il félicite… ou il engueule.',
         lang: 'fr',
         start_url: base,

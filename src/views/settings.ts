@@ -65,11 +65,11 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
 
   const doExport = async () => {
     const json = JSON.stringify(exportBackup(), null, 2);
-    const file = new File([json], `coach-ww-${todayIso()}.json`, { type: 'application/json' });
+    const file = new File([json], `coach-pig-${todayIso()}.json`, { type: 'application/json' });
     // Sur iPhone : feuille de partage (Enregistrer dans Fichiers, AirDrop…).
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Sauvegarde Coach WW' });
+        await navigator.share({ files: [file], title: 'Sauvegarde Coach Pig' });
         return;
       } catch (e) {
         if ((e as DOMException).name === 'AbortError') return;
@@ -139,7 +139,7 @@ export function renderSettings(main: HTMLElement, onReset: () => void): void {
       ),
     ),
     h('p', { class: 'footnote' }, 'Tes données restent sur ce téléphone. Exporte une sauvegarde de temps en temps pour ne rien perdre.'),
-    h('p', { class: 'footnote version' }, `Coach WW ${VERSION}${BETA ? ' · bêta' : ''}`),
+    h('p', { class: 'footnote version' }, `Coach Pig ${VERSION}${BETA ? ' · bêta' : ''}`),
     fileInput,
   );
 }

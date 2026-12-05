@@ -1,4 +1,4 @@
-# Coach WW
+# Coach Pig
 
 PWA (iPhone + Android) : chaque soir, tu donnes tes points du jour à Coach Pig, un cochon coach au caractère de sergent instructeur.
 Sous ton quota, il te félicite. Au-dessus, il t'engueule, de plus en plus fort selon le dépassement.
@@ -34,8 +34,8 @@ npm run icons   # régénère les icônes à partir de docs/icon-coachpig-1024.p
 
 | Branche   | Rôle            | Adresse                                         | Nom sur l'iPhone |
 |-----------|-----------------|-------------------------------------------------|------------------|
-| `develop` | bêta, pour tester | `https://jonathanmortier.github.io/coach-ww/beta/` | Coach β          |
-| `main`    | version stable  | `https://jonathanmortier.github.io/coach-ww/`      | Coach WW         |
+| `develop` | bêta, pour tester | `https://jonathanmortier.github.io/coach-ww/beta/` | Coach Pig β      |
+| `main`    | version stable  | `https://jonathanmortier.github.io/coach-ww/`      | Coach Pig        |
 
 On travaille sur `develop`. Chaque push lance les tests puis republie le site (le workflow
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml) reconstruit les deux branches à chaque fois).

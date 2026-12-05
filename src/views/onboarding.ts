@@ -65,7 +65,7 @@ export function renderOnboarding(main: HTMLElement, done: () => void): void {
       },
     },
     h('div', { class: 'hero' }, avatar(140)),
-    h('h1', null, 'Coach WW'),
+    h('h1', null, 'Coach Pig'),
     h('p', { class: 'lead' }, 'Chaque soir, tu donnes tes points à Coach Pig. Tu respectes ton quota : il te félicite. Tu dépasses : il te passe un savon.'),
     h(
       'div',

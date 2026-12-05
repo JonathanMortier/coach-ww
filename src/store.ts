@@ -69,6 +69,7 @@ export function applyTheme(): void {
 
 // --- Sauvegarde / restauration -------------------------------------------------
 
+// Identifiant interne « coach-ww » gardé : les sauvegardes déjà exportées restent importables.
 export interface Backup {
   app: 'coach-ww';
   version: 1;
@@ -84,7 +85,7 @@ export function exportBackup(): Backup {
 export async function importBackup(data: unknown): Promise<number> {
   const b = data as Partial<Backup>;
   if (!b || b.app !== 'coach-ww' || typeof b.entries !== 'object' || b.entries === null) {
-    throw new Error('Ce fichier n’est pas une sauvegarde Coach WW.');
+    throw new Error('Ce fichier n’est pas une sauvegarde Coach Pig.');
   }
   const clean: Entries = {};
   for (const [date, e] of Object.entries(b.entries)) {
